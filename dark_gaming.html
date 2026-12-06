@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10091a">
+<title>Dark Gaming | Minecraft Mini Games</title>
+<style>
+:root{--bg:#09070e;--panel:#171121;--panel2:#21152e;--purple:#a855f7;--light:#d8b4fe;--muted:#b8abc5;--line:#38234c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#fff;font-family:Arial,Helvetica,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#100b19ee;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:14px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:22px;font-weight:900;color:var(--light);letter-spacing:.5px}
+nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+nav a{color:#eee;text-decoration:none;font-size:14px}
+button{border:0;border-radius:9px;background:var(--purple);color:white;padding:11px 15px;font-weight:700;cursor:pointer}
+button:hover{filter:brightness(1.12)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--light);outline-offset:3px}
+.hero{text-align:center;padding:62px 16px 45px;background:radial-gradient(ellipse at 50% 0%,#48206b 0%,#1b1028 43%,var(--bg) 78%)}
+.hero h1{font-size:clamp(32px,7vw,62px);margin:0 0 12px}
+.hero h1 span{color:var(--light)}
+.hero p{color:#d4c6df;margin:0 0 24px}
+.search{width:min(520px,92%);padding:14px 16px;border-radius:10px;border:1px solid #75449b;background:#1a1125;color:white;font-size:16px}
+.container{padding:32px 5%;max-width:1250px;margin:auto}
+.section-title{font-size:25px;margin:0 0 20px}
+.categories{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:22px}
+.category{background:#21152d;border:1px solid #4b2d63}
+.category.active{background:var(--purple)}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:18px}
+.game-card{background:var(--panel);border:1px solid #30213e;border-radius:14px;overflow:hidden;transition:transform .2s,border-color .2s}
+.game-card:hover{transform:translateY(-4px);border-color:var(--purple)}
+.game-image{height:135px;display:grid;place-items:center;font-size:62px;background:linear-gradient(135deg,#32184a,#100c18)}
+.game-info{padding:16px}
+.game-info h3{margin:7px 0}
+.game-info p{color:var(--muted);font-size:13px;min-height:32px;line-height:1.4}
+.badge{font-size:11px;color:var(--light);text-transform:uppercase;letter-spacing:.6px}
+.play{width:100%;margin-top:7px}
+.empty{color:var(--muted);padding:15px 0}
+.leaderboard{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px}
+.player{display:flex;justify-content:space-between;gap:12px;padding:13px 4px;border-bottom:1px solid #392b45}
+.player:last-child{border:0}
+.player strong{color:var(--light)}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px}
+footer{text-align:center;padding:28px 15px;color:#9989a8;border-top:1px solid #30213e;margin-top:30px}
+.modal{display:none;position:fixed;inset:0;background:#000c;z-index:10;justify-content:center;align-items:center;padding:14px}
+.modal.show{display:flex}
+.modal-box{background:#171121;border:1px solid var(--purple);border-radius:15px;padding:22px;width:100%;max-width:480px;max-height:90vh;overflow:auto;text-align:center}
+.modal-box h2{color:var(--light);margin:8px 0 17px}
+.modal-box input{width:100%;padding:13px;margin:12px 0;border-radius:8px;border:1px solid #70448f;background:#09070e;color:white;font-size:16px}
+.close{float:right;background:#39234a;padding:7px 11px}
+.game-action{margin:12px 4px}
+.progress{background:#30213e;height:12px;border-radius:10px;overflow:hidden;margin:18px 0}
+.progress div{background:var(--purple);height:100%;width:0%;transition:width .15s}
+.option{display:block;width:100%;margin:8px 0;text-align:left;background:#39234a}
+.option:disabled{opacity:.7;cursor:default}
+.result{color:var(--light);font-weight:bold;min-height:24px;margin:12px 0}
+@media(max-width:600px){header{justify-content:center}nav{justify-content:center;gap:12px}.container{padding:26px 5%}.hero{padding:48px 12px 38px}.games{grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}.game-image{height:110px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">⛏ DARK GAMING</div>
+  <nav>
+    <a href="#home">Home</a><a href="#games">Games</a><a href="#leaderboard">Leaderboard</a>
+    <button id="accountButton" type="button">Login</button>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  <h1>WELCOME TO <span>DARK GAMING</span></h1>
+  <p>Your Minecraft mini-game universe. Pick a challenge and play!</p>
+  <input class="search" id="search" type="search" placeholder="🔍 Search Minecraft games..." aria-label="Search games">
+</section>
+
+<main>
+<section class="container" id="games">
+  <h2 class="section-title">🎮 Explore Games</h2>
+  <div class="categories" id="categories">
+    <button class="category active" data-category="All">All</button>
+    <button class="category" data-category="Survival">Survival</button>
+    <button class="category" data-category="Crafting">Crafting</button>
+    <button class="category" data-category="Quiz">Quiz</button>
+    <button class="category" data-category="Arcade">Arcade</button>
+  </div>
+  <div class="games" id="gameList"></div>
+</section>
+
+<section class="container" id="leaderboard">
+  <h2 class="section-title">🏆 Leaderboard</h2>
+  <div class="leaderboard" id="leaderboardList"></div>
+  <p class="note">Scores are saved only in this browser on this device. This demo does not use an online account or shared global leaderboard.</p>
+</section>
+</main>
+
+<footer><h3>DARK GAMING</h3><p>Minecraft-inspired mini-games made for fun.</p><p>© 2026 Dark Gaming</p></footer>
+
+<div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div class="modal-box">
+    <button class="close" data-close="loginModal" aria-label="Close">✕</button>
+    <h2 id="loginTitle">Player Login</h2>
+    <p>Choose a player name for this device.</p>
+    <input id="username" maxlength="18" autocomplete="nickname" placeholder="Player name">
+    <button id="continueLogin">Continue</button>
+    <p class="result" id="loginMessage" aria-live="polite"></p>
+    <p class="note">This is a local player profile, not a secure online account. Do not enter a password.</p>
+  </div>
+</div>
+
+<div class="modal" id="gameModal" role="dialog" aria-modal="true" aria-labelledby="gameTitle">
+  <div class="modal-box">
+    <button class="close" data-close="gameModal" aria-label="Close">✕</button>
+    <h2 id="gameTitle">Game</h2>
+    <div id="gameArea"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+const games = [
+  {id:"miner",name:"Block Miner",icon:"⛏️",category:"Arcade",description:"Mine blocks and collect points.",difficulty:"Easy"},
+  {id:"craft",name:"Crafting Master",icon:"🪵",category:"Crafting",description:"Test your crafting recipe knowledge.",difficulty:"Easy"},
+  {id:"quiz",name:"Minecraft Quiz",icon:"🧠",category:"Quiz",description:"Answer five Minecraft trivia questions.",difficulty:"Medium"},
+  {id:"survival",name:"Survival Challenge",icon:"🌲",category:"Survival",description:"Make smart choices to survive.",difficulty:"Medium"}
+];
+
+const $ = id => document.getElementById(id);
+let activeCategory = "All";
+let currentUser = localStorage.getItem("darkGamingUser") || "";
+let scores = readScores();
+
+function readScores(){
+  try {
+    const value = JSON.parse(localStorage.getItem("darkGamingScores") || "{}");
+    return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  } catch { return {}; }
+}
+function saveScores(){
+  localStorage.setItem("darkGamingScores", JSON.stringify(scores));
+}
+function safeText(value){
+  return String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+
+function renderGames(){
+  const query = $("search").value.trim().toLowerCase();
+  const found = games.filter(game =>
+    (activeCategory === "All" || game.category === activeCategory) &&
+    (game.name.toLowerCase().includes(query) || game.description.toLowerCase().includes(query))
+  );
+  $("gameList").innerHTML = found.length ? found.map(game => `
+    <article class="game-card">
+      <div class="game-image" aria-hidden="true">${game.icon}</div>
+      <div class="game-info">
+        <span class="badge">${game.category} · ${game.difficulty}</span>
+        <h3>${game.name}</h3><p>${game.description}</p>
+        <button class="play" data-play="${game.id}">▶ PLAY NOW</button>
+      </div>
+    </article>`).join("") : '<p class="empty">No games found. Try another search.</p>';
+}
+$("search").addEventListener("input", renderGames);
+$("categories").addEventListener("click", event => {
+  const button = event.target.closest("button[data-category]");
+  if (!button) return;
+  activeCategory = button.dataset.category;
+  document.querySelectorAll(".category").forEach(item => item.classList.toggle("active", item === button));
+  renderGames();
+});
+$("gameList").addEventListener("click", event => {
+  const button = event.target.closest("button[data-play]");
+  if (button) startGame(button.dataset.play);
+});
+
+function updateAccountButton(){
+  $("accountButton").textContent = currentUser ? currentUser + " · Logout" : "Login";
+}
+$("accountButton").addEventListener("click", () => {
+  if (currentUser) {
+    currentUser = "";
+    localStorage.removeItem("darkGamingUser");
+    updateAccountButton();
+  } else {
+    $("loginModal").classList.add("show");
+    $("loginMessage").textContent = "";
+    $("username").focus();
+  }
+});
+$("continueLogin").addEventListener("click", () => {
+  const name = $("username").value.trim();
+  if (!/^[a-zA-Z0-9_ -]{2,18}$/.test(name)) {
+    $("loginMessage").textContent = "Use 2–18 letters, numbers, spaces or underscores.";
+    return;
+  }
+  currentUser = name;
+  localStorage.setItem("darkGamingUser", currentUser);
+  updateAccountButton();
+  closeModal("loginModal");
+});
+$("username").addEventListener("keydown", event => {
+  if (event.key === "Enter") $("continueLogin").click();
+});
+
+function closeModal(id){ $(id).classList.remove("show"); }
+document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => closeModal(button.dataset.close)));
+document.querySelectorAll(".modal").forEach(modal => modal.addEventListener("click", event => {
+  if (event.target === modal) modal.classList.remove("show");
+}));
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") document.querySelectorAll(".modal.show").forEach(modal => modal.classList.remove("show"));
+});
+
+function saveScore(points){
+  if (!currentUser || points <= 0) return;
+  scores[currentUser] = (Number(scores[currentUser]) || 0) + points;
+  saveScores();
+  renderLeaderboard();
+}
+function renderLeaderboard(){
+  const entries = Object.entries(scores).sort((a,b) => b[1]-a[1]).slice(0,10);
+  $("leaderboardList").innerHTML = entries.length ? entries.map(([name,points],index) =>
+    `<div class="player"><span>${index+1}. ${safeText(name)}</span><strong>${points} pts</strong></div>`
+  ).join("") : '<p class="empty">No scores yet. Play a game to get on the leaderboard!</p>';
+}
+
+function startGame(id){
+  if (!currentUser) {
+    $("loginModal").classList.add("show");
+    $("loginMessage").textContent = "Please choose a player name before playing.";
+    return;
+  }
+  $("gameModal").classList.add("show");
+  const game = games.find(item => item.id === id);
+  if (!game) return;
+  $("gameTitle").textContent = game.name;
+  if (id === "miner") minerGame();
+  if (id === "craft") craftingGame();
+  if (id === "quiz") quizGame();
+  if (id === "survival") survivalGame();
+}
+
+function minerGame(){
+  let blocks = 0;
+  $("gameArea").innerHTML = `
+    <p>Tap the block 10 times to mine it!</p>
+    <h1 id="blockCount">0 / 10</h1>
+    <div class="progress"><div id="mineProgress"></div></div>
+    <button class="game-action" id="mineButton">🟫 MINE BLOCK</button>
+    <p class="result" id="mineMessage" aria-live="polite">Ready to mine?</p>`;
+  $("mineButton").addEventListener("click", () => {
+    if (blocks >= 10) return;
+    blocks++;
+    $("blockCount").textContent = blocks + " / 10";
+    $("mineProgress").style.width = (blocks*10) + "%";
+    if (blocks === 10) {
+      $("mineMessage").textContent = "🎉 Block mined! You earned 10 points.";
+      $("mineButton").disabled = true;
+      saveScore(10);
+    }
+  });
+}
+
+function craftingGame(){
+  let answered = false;
+  $("gameArea").innerHTML = `
+    <p>What can you craft using two wooden planks placed vertically in the crafting grid?</p>
+    <button class="option" data-answer="wrong">A. Diamond sword</button>
+    <button class="option" data-answer="right">B. Sticks</button>
+    <button class="option" data-answer="wrong">C. Furnace</button>
+    <p class="result" id="craftMessage" aria-live="polite"></p>`;
+  $("gameArea").querySelectorAll("[data-answer]").forEach(button => button.addEventListener("click", () => {
+    if (answered) return;
+    answered = true;
+    const correct = button.dataset.answer === "right";
+    $("craftMessage").textContent = correct ? "Correct! Two planks make four sticks. +10 points!" : "Not quite! Two vertically placed planks make four sticks.";
+    $("gameArea").querySelectorAll("[data-answer]").forEach(item => item.disabled = true);
+    if (correct) saveScore(10);
+  }));
+}
+
+function quizGame(){
+  const questions = [
+    {q:"Which mob explodes?",a:["Zombie","Creeper","Cow"],correct:1},
+    {q:"Which material is used to make a diamond pickaxe?",a:["Iron","Gold","Diamond"],correct:2},
+    {q:"Which dimension contains the Ender Dragon?",a:["Nether","Overworld","The End"],correct:2},
+    {q:"Which block is used to build a Nether portal frame?",a:["Obsidian","Dirt","Sand"],correct:0},
+    {q:"Which mob can trade with players?",a:["Villager","Creeper","Skeleton"],correct:0}
+  ];
+  let index = 0, points = 0, locked = false;
+  function showQuestion(){
+    locked = false;
+    if (index >= questions.length) {
+      $("gameArea").innerHTML = `<h3>Quiz completed!</h3><p>You got ${points} out of 5 correct.</p><p class="result">You earned ${points*10} points.</p><button id="retryQuiz">Play again</button>`;
+      if (points) saveScore(points*10);
+      $("retryQuiz").addEventListener("click", quizGame);
+      return;
+    }
+    const q = questions[index];
+    $("gameArea").innerHTML = `<p>Question ${index+1} of ${questions.length}</p><h3>${q.q}</h3><div id="quizOptions"></div><p class="result" id="quizMessage" aria-live="polite"></p>`;
+    q.a.forEach((answer,i) => {
+      const button = document.createElement("button");
+      button.className = "option";
+      button.textContent = answer;
+      button.addEventListener("click", () => {
+        if (locked) return;
+        locked = true;
+        const correct = i === q.correct;
+        if (correct) points++;
+        $("quizMessage").textContent = correct ? "Correct!" : "Not quite. Correct answer: " + q.a[q.correct];
+        $("quizOptions").querySelectorAll("button").forEach(item => item.disabled = true);
+        const next = document.createElement("button");
+        next.textContent = index === questions.length-1 ? "See results" : "Next question";
+        next.addEventListener("click", () => { index++; showQuestion(); });
+        $("gameArea").appendChild(next);
+      });
+      $("quizOptions").appendChild(button);
+    });
+  }
+  showQuestion();
+}
+
+function survivalGame(){
+  let step = 0, points = 0;
+  const scenes = [
+    {q:"Night is coming. What should you do first?",a:["Build or find safe shelter","Run into a dark cave"],correct:0,why:"Shelter helps protect you from hostile mobs."},
+    {q:"You need food. What is a sensible choice?",a:["Find food and cook it if needed","Ignore hunger forever"],correct:0,why:"Keeping your hunger bar filled helps you recover health."},
+    {q:"You find lava near your path. What should you do?",a:["Jump straight in","Keep a safe distance and find another route"],correct:1,why:"Lava is dangerous. Avoid stepping into it."}
+  ];
+  function show(){
+    if (step >= scenes.length) {
+      $("gameArea").innerHTML = `<h3>Challenge complete!</h3><p>${points} of 3 survival choices correct.</p><p class="result">You earned ${points*10} points.</p><button id="retrySurvival">Play again</button>`;
+      if (points) saveScore(points*10);
+      $("retrySurvival").addEventListener("click", survivalGame);
+      return;
+    }
+    const scene = scenes[step];
+    $("gameArea").innerHTML = `<p>Situation ${step+1} of ${scenes.length}</p><h3>${scene.q}</h3><div id="survivalOptions"></div><p class="result" id="survivalMessage" aria-live="polite"></p>`;
+    scene.a.forEach((answer,i) => {
+      const button = document.createElement("button");
+      button.className = "option";
+      button.textContent = answer;
+      button.addEventListener("click", () => {
+        if (button.disabled) return;
+        $("survivalOptions").querySelectorAll("button").forEach(item => item.disabled = true);
+        if (i === scene.correct) points++;
+        $("survivalMessage").textContent = (i === scene.correct ? "Good choice! " : "Try to remember: ") + scene.why;
+        const next = document.createElement("button");
+        next.textContent = step === scenes.length-1 ? "Finish" : "Continue";
+        next.addEventListener("click", () => { step++; show(); });
+        $("gameArea").appendChild(next);
+      });
+      $("survivalOptions").appendChild(button);
+    });
+  }
+  show();
+}
+
+updateAccountButton();
+renderGames();
+renderLeaderboard();
+</script>
+</body>
+</html>
